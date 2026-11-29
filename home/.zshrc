@@ -7,6 +7,9 @@ setopt nocaseglob
 # Enable extended globing for qualifiers
 setopt extendedglob
 
+# Ignore commands starting with a space in history
+setopt histignorespace
+
 # Use emacs key bindings, as zsh picks vi ones when the inherited $EDITOR contains "vi"
 bindkey -e
 
