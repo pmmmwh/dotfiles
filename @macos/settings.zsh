@@ -123,6 +123,7 @@
         -profile $NEXTDNS_PROFILE \
         -auto-activate \
         -cache-size 10MB \
+        -detect-captive-portals \
         -max-ttl 5s \
         -report-client-info
     else
