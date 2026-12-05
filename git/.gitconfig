@@ -85,13 +85,11 @@
 [credential "https://github.com"]
 
 	# Use `gh` CLI as default credential helper for GitHub
-	helper = 
 	helper = !~/.local/share/mise/shims/gh auth git-credential
 
 [credential "https://gist.github.com"]
 
 	# Use `gh` CLI as default credential helper for GitHub
-	helper = 
 	helper = !~/.local/share/mise/shims/gh auth git-credential
 
 [credential "https://gitlab.com"]
