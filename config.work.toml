@@ -5,7 +5,7 @@ apps = [
     "/Applications/Mimestream.app",
     "/System/Applications/Calendar.app",
     "/Applications/Slack.app",
-    "/Applications/Rex Beta.app",
+    "/Applications/Rex.app",
     "/Applications/Privileges.app",
     "/System/Applications/System Settings.app",
 ]

@@ -48,6 +48,7 @@ mas = { version = "latest", os = "macos" }
 mkcert = "latest"
 oh-my-pi = "latest"
 onefetch = "latest"
+pi = "latest"
 postgres = { version = "18", os = "macos" }
 shellcheck = "latest"
 shfmt = "latest"
