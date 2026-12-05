@@ -57,7 +57,7 @@ homebrew_metadata = true
 # Instant messaging
 "brew-cask:signal" = { os = "macos" }
 "brew-cask:slack" = { os = "macos" }
-"brew-cask:telegram-desktop" = { os = "macos" }
+"brew-cask:telegram" = { os = "macos" }
 
 # Creative and design
 "brew-cask:figma" = { os = "macos" }
