@@ -11,7 +11,18 @@ url = "https://www.superlogical.com/rex/community-mcp"
 command = "/Applications/TablePro.app/Contents/MacOS/tablepro-mcp"
 
 # the work profile
-[work]
+# Claude reaches these through its own account, so only the other harnesses get them.
+[work.datadog]
+harnesses = ["pi", "codex", "opencode"]
+url = "https://mcp.datadoghq.eu/v1/mcp"
+
+[work.atlassian]
+harnesses = ["pi", "codex", "opencode"]
+url = "https://mcp.atlassian.com/v2/mcp"
+
+[work.notion]
+harnesses = ["pi", "codex", "opencode"]
+url = "https://mcp.notion.com/mcp"
 
 # the personal profile
 [personal.cloudflare]
