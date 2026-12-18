@@ -38,6 +38,11 @@
 "getsentry/sentry-for-ai" = ["sentry-fix-issues", "sentry-react-native-sdk"]
 "sveltejs/ai-tools" = ["svelte-core-bestpractices"]
 
+# Skills that ship inside a mise tool, linked into the shared store from the tool's install, so they follow its version.
+# skill name = path inside the install, under the tool's name.
+[tool."github:zenbu-labs/terminal-browser"]
+terminal-browser = "skills/default/terminal-browser"
+
 # Skills that a binary installs itself, so they follow its version. Each runs once per Claude profile.
 [binary]
 gitbutler = "but skill install --path ~/.agents/skills/gitbutler"

@@ -6,6 +6,7 @@
 # A profile's own section is installed into that profile's Claude directory,
 # and linked into the other harnesses' directories for the same profile,
 # so it never shows up in another profile.
+# A skill inside a mise tool is linked into the store from the tool's install, so it follows the tool.
 # skills.local.toml, which is not tracked, takes the same layout,
 # plus [linked.<profile>] tables for skills that already exist on this machine.
 #   --dry-run  print what would run
@@ -41,7 +42,8 @@
   fi
 
   local source line name command pattern harness profile dir claude_dir claude_skills subdir entry dest root under
-  local -a skills base_names local_names binary_names own hits wanted roots
+  local -a skills base_names local_names tool_names binary_names own hits wanted roots
+  local install
   local -A linked
 
   run() {
@@ -98,6 +100,18 @@
     local_names+=(${source:t})
     link $source $store/${source:t}
   done
+  # mise keeps a latest link next to the versions, which survives an upgrade
+  for tool in ${(f)"$(jq -r '.tool // {} | keys[]' <<<$manifest)"}; do
+    install=$(mise where $tool 2>/dev/null)
+    if [[ -z $install ]]; then
+      print -u2 "$tool is not installed, so its skills are not linked"
+      continue
+    fi
+    while IFS=$'\t' read -r name pattern; do
+      tool_names+=($name)
+      link ${install:h}/latest/$pattern $store/$name
+    done < <(jq -r --arg t $tool '.tool[$t] | to_entries[] | [.key, .value] | @tsv' <<<$manifest)
+  done
   binary_names=(${(f)"$(jq -r '.binary // {} | keys[]' <<<$manifest)"})
 
   claude_skills=$(jq -r '.harnesses.claude.skills' <<<$registry)
@@ -127,7 +141,7 @@
       fi
     done < <(jq -r --arg p $profile '.linked[$p] // {} | to_entries[] | [.key, .value] | @tsv' <<<$manifest)
 
-    for name in $base_names $local_names; do
+    for name in $base_names $local_names $tool_names; do
       (( dry_run )) || [[ -e $store/$name ]] || {
         print -u2 "not in the store: $name"; continue
       }
@@ -139,7 +153,7 @@
       (( dry_run )) || [[ -e $store/$name ]] || continue
       link $store/$name $claude_dir/$claude_skills/$name
     done
-    wanted=($base_names $local_names $binary_names $own)
+    wanted=($base_names $local_names $tool_names $binary_names $own)
     roots=($store)
     prune_links $claude_dir/$claude_skills
 
