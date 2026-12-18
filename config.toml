@@ -70,9 +70,10 @@ yq = "latest"
 [dotfiles]
 "~" = { source = "home", mode = "symlink-each" }
 "~/.atuin/config.toml" = "atuin/config.toml"
-"~/.config" = { source = "config", mode = "symlink-each", exclude = ["ghostty", "zed"] }
+"~/.config" = { source = "config", mode = "symlink-each", exclude = ["ghostty", "rex", "zed"] }
 # Apps that are only installed on macOS
 "~/.config/ghostty" = { source = "config/ghostty", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/.config/rex" = { source = "config/rex", mode = "symlink-each", variants = [{ os = "macos" }] }
 "~/.config/zed" = { source = "config/zed", mode = "symlink-each", variants = [{ os = "macos" }] }
 "~/.local/share/mise-completions-sync/registry.toml" = "mise-completions-sync/registry.toml"
 "~/.local/share/zsh/chpwd-recent-dirs" = { content = "", create_if_missing = true }  # for zsh-autocomplete
