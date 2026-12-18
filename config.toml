@@ -4,6 +4,7 @@ min_version = "2026.11.8"
 github.credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 idiomatic_version_file_enable_tools = ["go", "node", "python"]
 lockfile = true
+lockfile_platforms = ["macos-arm64", "linux-x64"]
 self_update.auto = true
 
 [env]
@@ -19,7 +20,6 @@ fi
 '''
 
 [tools]
-go = "1.27"
 node = "26"
 python = ["3.12", "3.14"]
 ruby = { version = "4.0", os = "macos" }  # used by mise to read Homebrew taps
@@ -27,6 +27,7 @@ rust = { version = "latest", components = ["rust-analyzer", "rust-src"], targets
 
 "1password-cli" = { version = "latest", os = "macos" }
 "7zip" = "latest"
+agy = "latest"
 atuin = "latest"
 bat = "latest"
 bottom = "latest"
@@ -38,8 +39,6 @@ eza = "latest"
 fastfetch = "latest"
 fnox = { version = "latest", workflow = "release.yml" }
 gh = "latest"
-golangci-lint = "latest"
-gotestsum = "latest"
 hadolint = "latest"
 hyperfine = "latest"
 jq = "latest"
@@ -54,7 +53,7 @@ shellcheck = "latest"
 shfmt = "latest"
 starship = "latest"
 tealdeer = "latest"
-terraform = "latest"
+"github:zenbu-labs/terminal-browser" = { version = "latest", version_prefix = "v", matching = "terminal-browser-" }
 tokei = "latest"
 uv = "latest"
 xh = "latest"

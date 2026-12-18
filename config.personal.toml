@@ -5,7 +5,6 @@ caddy = "latest"
 cloudflared = "latest"
 cocoapods = { version = "latest", os = "macos" }
 glab = "latest"
-hunk = "latest"
 rclone = "latest"
 swiftformat = { version = "latest", os = "macos" }
 xcodegen = { version = "latest", os = "macos" }
@@ -19,6 +18,7 @@ xcodegen = { version = "latest", os = "macos" }
 
 [bootstrap.packages]
 "brew:nginx" = { os = "macos" }
+"brew:sqlmap" = { os = "macos" }
 
 # Utilities
 "brew-cask:craft" = { os = "macos" }

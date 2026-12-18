@@ -1,3 +1,12 @@
+[tools]
+go = "1.27"
+
+awscli = "latest"
+golangci-lint = "latest"
+gotestsum = "latest"
+terraform = "latest"
+typst = "latest"
+
 [bootstrap.settings.macos.dock]
 apps = [
     "/System/Applications/Music.app",
@@ -14,6 +23,7 @@ apps = [
 # Utilities
 "brew-cask:aws-vpn-client" = { os = "macos" }
 "brew-cask:notion" = { os = "macos" }
+"brew-cask:slack" = { os = "macos" }
 
 [vars]
 agent_profile = "work"

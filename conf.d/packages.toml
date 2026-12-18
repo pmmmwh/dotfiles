@@ -18,7 +18,6 @@ homebrew_metadata = true
 "brew:pkgconf" = { os = "macos" }
 "brew:readline" = { os = "macos" }
 "brew:sshpass" = { os = "macos" }
-"brew:sqlmap" = { os = "macos" }
 "brew:tree" = { os = "macos" }
 "brew:xz" = { os = "macos" }
 "brew:zlib" = { os = "macos" }
@@ -49,14 +48,12 @@ homebrew_metadata = true
 "brew-cask:raycast" = { os = "macos" }
 "brew-cask:setapp" = { os = "macos" }
 "brew-cask:tablepro" = { os = "macos" }
-"brew-cask:tailscale" = { os = "macos" }
 "brew-cask:tldraw" = { "os" = "macos" }
 "brew-cask:the-unarchiver" = { os = "macos" }
 "brew-cask:yubico-authenticator" = { os = "macos" }
 
 # Instant messaging
 "brew-cask:signal" = { os = "macos" }
-"brew-cask:slack" = { os = "macos" }
 "brew-cask:telegram" = { os = "macos" }
 
 # Creative and design

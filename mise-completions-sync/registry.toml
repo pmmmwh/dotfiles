@@ -4,6 +4,7 @@ schema_version = 1
 
 [tools]
 "1password-cli" = { completion_name = "op", zsh = "op completion zsh" }
+awscli = { completion_name = "aws", zsh = '''printf '#compdef aws\nautoload -Uz bashcompinit && bashcompinit\ncomplete -C aws_completer aws\n' ''' }
 bottom = { bundled = true, completion_name = "btm", zsh = "_btm" }
 caddy = { zsh = "caddy completion zsh" }
 codex = { zsh = "codex completion zsh" }
