@@ -158,6 +158,10 @@ run = [
 ]
 env = { COMPUTER_NAME = "{{ vars.computer_name }}", NEXTDNS_PROFILE = "{{ vars.nextdns_profile }}" }
 
+[tasks."agents:settings"]
+description = "Merge the tracked Claude and Pi settings into each profile and link the Pi extensions (--dry-run)"
+run = "{{ mise_config_dir }}/agents/settings.zsh"
+
 [tasks.signing-keys]
 description = "Create Secure Enclave keys for signing git commits and save their public keys in ~/.ssh"
 run = "{{ mise_config_dir }}/@macos/signing-keys.zsh"

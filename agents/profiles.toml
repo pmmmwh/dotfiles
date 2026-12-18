@@ -15,6 +15,8 @@
 #                   and takes --agent-profile instead
 #   instructions    the instructions file, relative to the profile's directory
 #   rules           a rules directory the harness loads itself, relative to the profile's directory
+#   settings        the settings file, relative to the profile's directory, that agents/settings.zsh merges the tracked settings into
+#   extensions      the extensions directory, relative to the profile's directory, that agents/<harness>/extensions is linked into
 #   mcp_format      how MCP servers are written: mcpServers (default), opencode or codex
 #   typed           false when the harness's MCP entries carry no "type" field
 #   extra_env       variables a non-primary profile also sets, each pointing at another harness's directory for the same
@@ -25,6 +27,7 @@ profiles = ["personal", "work"]
 [claude]
 command = "claude"
 env = "CLAUDE_CONFIG_DIR"
+settings = "settings.json"
 instructions = "CLAUDE.md"
 rules = "rules"
 dir = "~/.claude"
@@ -35,6 +38,8 @@ mcp = ".claude.json"
 [pi]
 command = "pi"
 env = "PI_CODING_AGENT_DIR"
+settings = "settings.json"
+extensions = "extensions"
 instructions = "AGENTS.md"
 typed = false
 # pi-claude-code runs the claude CLI, which would otherwise use the primary profile's login
