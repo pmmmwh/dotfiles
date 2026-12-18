@@ -1,0 +1,6 @@
+{
+  "fullscreenExitOutput": "resume-hint",
+  "hideThinkingBlock": true,
+  "packages": ["https://github.com/earendil-works/pi-claude-code"],
+  "showHardwareCursor": true
+}

@@ -1,0 +1,76 @@
+#!/usr/bin/env -S zsh -f
+
+# Runs a coding agent under one of the profiles in agents/profiles.toml.
+#   agent-run HARNESS [--profile NAME] [ARGS...]
+# The profile is the first of: the flag, $AGENT_PROFILE, the machine's primary profile.
+# Only the long form is taken. Codex's -p is its own flag for a config overlay, so it passes through.
+# A harness with a --profile flag of its own can opt out with native_profile in profiles.toml.
+# The primary profile runs the harness with its stock config directory, so its variable is cleared.
+
+() {
+  local registry=${AGENT_PROFILES_JSON:-${XDG_CONFIG_HOME:-$HOME/.config}/agents/profiles.json}
+  [[ -r $registry ]] || {
+    print -u2 "agent-run: $registry is missing (run mise dotfiles apply)"; exit 1
+  }
+
+  local harness=$1
+  [[ -n $harness ]] || {
+    print -u2 "usage: agent-run HARNESS [--profile NAME] [ARGS...]"; exit 2
+  }
+  shift
+
+  local native=$(jq -r --arg h $harness '.harnesses[$h].native_profile // false' $registry)
+  [[ $(jq -r --arg h $harness '.harnesses[$h] | type' $registry) == object ]] || {
+    print -u2 "agent-run: unknown harness $harness"; exit 2
+  }
+
+  local profile=${AGENT_PROFILE:-$(jq -r .primary $registry)}
+  local -a args
+  while (( $# )); do
+    case $1 in
+    --profile | --agent-profile)
+      if [[ $1 == --profile && $native == true ]]; then
+        args+=($1); shift; continue
+      fi
+      (($# > 1)) || {
+        print -u2 "agent-run: $1 needs a profile name"; exit 2
+      }
+      profile=$2; shift 2
+      ;;
+    --profile=* | --agent-profile=*)
+      if [[ $1 == --profile=* && $native == true ]]; then
+        args+=($1); shift; continue
+      fi
+      profile=${1#*=}; shift
+      ;;
+    --)
+      args+=("$@"); break
+      ;;
+    *)
+      args+=($1); shift
+      ;;
+    esac
+  done
+
+  local entry=$(jq -c --arg h $harness --arg p $profile '.harnesses[$h].profiles[$p] // empty' $registry)
+  [[ -n $entry ]] || {
+    print -u2 "agent-run: no profile $profile (have: $(jq -r '.profiles | join(", ")' $registry))"; exit 2
+  }
+
+  local command_name=$(jq -r --arg h $harness '.harnesses[$h].command' $registry)
+  local env_name=$(jq -r --arg h $harness '.harnesses[$h].env' $registry)
+  local dir=$(jq -r .dir <<<$entry)
+  local flags=$(jq -r '.flags // empty' <<<$entry)
+
+  export AGENT_PROFILE=$profile
+  if [[ $(jq -r .primary <<<$entry) == true ]]; then
+    unset $env_name
+  else
+    mkdir -p $dir
+    export $env_name=$dir
+    local kv
+    for kv in ${(f)"$(jq -r '.env // {} | to_entries[] | "\(.key)=\(.value)"' <<<$entry)"}; do export $kv; done
+  fi
+
+  exec $command_name ${=flags} "${args[@]}"
+} "$@"

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agentPushNotifEnabled": true,
+  "autoCompactEnabled": true,
+  "effortLevel": "high",
+  "enableWorkflows": true,
+  "env": {
+    "CLAUDE_CODE_FORCE_TERMINAL_IMAGES": "1",
+    "CLAUDE_CODE_SCROLL_SPEED": "3"
+  },
+  "inputNeededNotifEnabled": true,
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(rm -rf *)",
+      "Bash(*.env*)",
+      "Read(*.env*)"
+    ]
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "statusLine": {
+    "command": "starship statusline claude-code",
+    "type": "command"
+  },
+  "theme": "dark",
+  "tui": "fullscreen",
+  "worktree": {
+    "bgIsolation": "none"
+  }
+}

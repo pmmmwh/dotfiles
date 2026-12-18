@@ -1,0 +1,76 @@
+# Every coding agent runs under a named profile, each with its own config directory.
+# `profiles` is the full set. Add a name to add a profile to every harness.
+# The primary profile (the `agent_profile` var, set per machine) uses the harness's stock directory,
+# so anything that launches the agent directly, such as Rex resuming a session, still gets that profile.
+# Every other profile uses `profile_dir`, which the launcher (agents/bin/agent-run) selects through `env`.
+# The launcher takes --profile NAME on every harness: `pi --profile personal`. Codex keeps its own -p.
+#   command         the binary
+#   env             the variable that points the harness at a config directory
+#   dir             the primary profile's config directory
+#   profile_dir     any other profile's directory, with {name} replaced by the profile name
+#   mcp             the MCP servers file, relative to the profile's directory unless absolute
+#   primary_mcp     the same for the primary profile, when it lives elsewhere
+#   profile_flags   extra arguments for a profile that is not the primary
+#   native_profile  true when the harness has a --profile flag of its own: the launcher then leaves it alone
+#                   and takes --agent-profile instead
+#   instructions    the instructions file, relative to the profile's directory
+#   rules           a rules directory the harness loads itself, relative to the profile's directory
+#   skills          the directory the harness loads skills from, relative to the profile's directory
+#   settings        the settings file, relative to the profile's directory, that agents/settings.zsh merges the tracked settings into
+#   extensions      the extensions directory, relative to the profile's directory, that agents/<harness>/extensions is linked into
+#   shared_skills   true when the harness also reads ~/.agents/skills, so a profile only needs its own skills linked in
+#   mcp_format      how MCP servers are written: mcpServers (default), opencode or codex
+#   typed           false when the harness's MCP entries carry no "type" field
+#   extra_env       variables a non-primary profile also sets, each pointing at another harness's directory for the same
+#                   profile: { PI_CLAUDE_CODE_CONFIG_DIR = "claude" }. config/rex/init.lua lists them so Rex keeps them when it resumes the harness
+
+profiles = ["personal", "work"]
+
+[claude]
+command = "claude"
+env = "CLAUDE_CONFIG_DIR"
+skills = "skills"
+settings = "settings.json"
+instructions = "CLAUDE.md"
+rules = "rules"
+dir = "~/.claude"
+profile_dir = "~/.claude/profiles/{name}"
+primary_mcp = "~/.claude.json"
+mcp = ".claude.json"
+
+[pi]
+command = "pi"
+env = "PI_CODING_AGENT_DIR"
+skills = "skills"
+settings = "settings.json"
+extensions = "extensions"
+shared_skills = true
+instructions = "AGENTS.md"
+typed = false
+# pi-claude-code runs the claude CLI, which would otherwise use the primary profile's login
+extra_env = { PI_CLAUDE_CODE_CONFIG_DIR = "claude" }
+dir = "~/.pi/agent"
+profile_dir = "~/.pi/profiles/{name}"
+mcp = "mcp.json"
+
+[codex]
+command = "codex"
+env = "CODEX_HOME"
+skills = "skills"
+shared_skills = true
+instructions = "AGENTS.md"
+mcp_format = "codex"
+dir = "~/.codex"
+profile_dir = "~/.codex/profiles/{name}"
+mcp = "config.toml"
+
+[opencode]
+command = "opencode"
+env = "OPENCODE_CONFIG_DIR"
+instructions = "AGENTS.md"
+mcp_format = "opencode"
+dir = "~/.config/opencode"
+profile_dir = "~/.config/opencode/profiles/{name}"
+# OpenCode shares one background server that keeps the config of the profile that started it
+profile_flags = "--standalone"
+mcp = "opencode.json"

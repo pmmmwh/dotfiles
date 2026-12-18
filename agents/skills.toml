@@ -1,0 +1,44 @@
+# Skills installed with the skills CLI.
+# [base] goes into the shared ~/.agents/skills store, which Pi and Codex read for every profile,
+# and is linked into each Claude profile, which does not read it.
+# A profile's own section is installed into that profile's Claude directory
+# and linked into the other harnesses' directories for the same profile,
+# so it never shows up in another profile.
+# agents/skills.local.toml, which is not tracked, takes the same layout,
+# plus [linked.<profile>] tables for skills that already exist on this machine:
+# skill name = path, where * stands for a directory that changes.
+
+[base]
+"anthropics/skills" = ["frontend-design"]
+"jakubkrehel/skills" = [
+    "better-accessibility",
+    "better-colors",
+    "better-interface",
+    "better-layout",
+    "better-typography",
+    "better-ui",
+    "better-writing",
+]
+"multica-ai/andrej-karpathy-skills" = ["karpathy-guidelines"]
+"vercel-labs/agent-browser" = ["agent-browser"]
+
+# the work profile
+[work]
+
+# the personal profile
+[personal]
+"cloudflare/skills" = [
+    "cf-cli",
+    "cloudflare",
+    "frameworks-on-cloudflare",
+    "workers-best-practices",
+    "workers-development",
+    "wrangler",
+]
+"getsentry/sentry-for-ai" = ["sentry-fix-issues", "sentry-react-native-sdk"]
+"sveltejs/ai-tools" = ["svelte-core-bestpractices"]
+
+# Skills that a binary installs itself, so they follow its version. Each runs once per Claude profile.
+[binary]
+gitbutler = "but skill install --path ~/.agents/skills/gitbutler"
+rex = "rex skill setup"

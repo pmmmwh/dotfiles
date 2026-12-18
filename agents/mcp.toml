@@ -1,0 +1,21 @@
+# MCP servers for the coding agents.
+# Each harness and profile in profiles.toml that has an mcp file gets [base] plus the section of its profile.
+# Only the servers named here (and in [removed]) are changed in a target, so servers added by hand stay.
+# agents/mcp.local.toml, which is not tracked, takes the same layout for servers that identify an employer or an account.
+# Values may use ${VAR}, which the agents expand themselves, so no credential belongs in this file.
+
+[base.superlogical]
+url = "https://www.superlogical.com/rex/community-mcp"
+
+[base.tablepro]
+command = "/Applications/TablePro.app/Contents/MacOS/tablepro-mcp"
+
+# the work profile
+[work]
+
+# the personal profile
+[personal.cloudflare]
+url = "https://mcp.cloudflare.com/mcp"
+
+[personal.sentry]
+url = "https://mcp.sentry.dev/mcp"

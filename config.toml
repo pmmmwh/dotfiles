@@ -70,15 +70,17 @@ yq = "latest"
 [dotfiles]
 "~" = { source = "home", mode = "symlink-each" }
 "~/.atuin/config.toml" = "atuin/config.toml"
-"~/.config" = { source = "config", mode = "symlink-each", exclude = ["ghostty", "zed"] }
+"~/.config" = { source = "config", mode = "symlink-each", exclude = ["ghostty", "rex", "zed"] }
 # Apps that are only installed on macOS
 "~/.config/ghostty" = { source = "config/ghostty", mode = "symlink-each", variants = [{ os = "macos" }] }
+"~/.config/rex" = { source = "config/rex", mode = "symlink-each", variants = [{ os = "macos" }] }
 "~/.config/zed" = { source = "config/zed", mode = "symlink-each", variants = [{ os = "macos" }] }
 "~/.local/share/mise-completions-sync/registry.toml" = "mise-completions-sync/registry.toml"
 "~/.local/share/zsh/chpwd-recent-dirs" = { content = "", create_if_missing = true }  # for zsh-autocomplete
 "~/.zshcustom" = { source = "zshcustom", mode = "symlink-each", exclude = ["plugins", "extras.zsh"] }
 "~/.zshcustom/extras.zsh" = { content = "#!/usr/bin/env zsh\n", create_if_missing = true }
 
+# Git config
 # Only .gitconfig - git does not follow symlinked config files since 2.32,
 # so .gitattributes and .gitignore are wired through GIT_CONFIG_* instead.
 "~/.gitconfig" = "git/.gitconfig"
@@ -87,6 +89,15 @@ yq = "latest"
 "~/.gitcredentials.personal" = { source = "git/.gitcredentials.personal.tera", mode = "template", permissions = "0600" }
 "~/.gitcredentials.work" = { source = "git/.gitcredentials.work.tera", mode = "template", permissions = "0600" }
 "~/.ssh/allowed_signers" = { source = "git/allowed-signers.tera", mode = "template" }
+
+# Agent profiles
+"~/.config/agents/profiles.json" = { source = "agents/profiles.json.tera", mode = "template" }
+"~/.local/bin/agent-run" = "agents/bin/agent-run"
+"~/.zshcustom/interactive/agent-profiles.zsh" = { source = "agents/shell.zsh.tera", mode = "template" }
+
+[vars.agent_profile]
+# The profile each coding agent uses without --profile. config.personal.toml and config.work.toml set it per machine type.
+default = "personal"
 
 [vars.computer_name]
 prompt = "Name for this computer, applied by `mise run macos-settings` (empty keeps the current one)"
@@ -134,6 +145,11 @@ run = 'if [ "$(uname)" = Darwin ]; then /bin/zsh -f "{{ mise_config_dir }}/@maco
 description = "Install mas before the packages that need it, if missing"
 run = 'if [ "$(uname)" = Darwin ] && ! "{{ mise_bin }}" which mas >/dev/null 2>&1; then "{{ mise_bin }}" install mas; fi'
 
+[bootstrap.hooks.final]
+# post-dotfiles would run before the tools step, which is what installs the jq, yq, node and agents these scripts need
+description = "Deploy the coding agent configurations"
+run = '"{{ mise_bin }}" run agents'
+
 [bootstrap.repos]
 "~/.zshcustom/plugins/evalcache" = { url = "https://github.com/mroth/evalcache.git" }
 "~/.zshcustom/plugins/fast-syntax-highlighting" = { url = "https://github.com/zdharma-continuum/fast-syntax-highlighting.git" }
@@ -149,6 +165,31 @@ run = [
     'sudo /bin/zsh -f "{{ mise_config_dir }}/@macos/settings.zsh" "$COMPUTER_NAME" "$HOME" "$NEXTDNS_PROFILE"',
 ]
 env = { COMPUTER_NAME = "{{ vars.computer_name }}", NEXTDNS_PROFILE = "{{ vars.nextdns_profile }}" }
+
+[tasks.agents]
+description = "Deploy the coding agent instructions, settings, MCP servers and skills"
+run = [
+    { task = "agents:instructions" },
+    { task = "agents:mcp" },
+    { task = "agents:settings" },
+    { task = "agents:skills" },
+]
+
+[tasks."agents:instructions"]
+description = "Deploy the instructions and rules to each coding agent (--dry-run)"
+run = "{{ mise_config_dir }}/agents/instructions.zsh"
+
+[tasks."agents:mcp"]
+description = "Write the defined MCP servers into each coding agent's config (--dry-run)"
+run = "{{ mise_config_dir }}/agents/mcp.zsh"
+
+[tasks."agents:settings"]
+description = "Merge the tracked coding agent settings into each profile (--dry-run)"
+run = "{{ mise_config_dir }}/agents/settings.zsh"
+
+[tasks."agents:skills"]
+description = "Install the listed coding agent skills (--dry-run, --prune)"
+run = "{{ mise_config_dir }}/agents/skills.zsh"
 
 [tasks.signing-keys]
 description = "Create Secure Enclave keys for signing git commits and save their public keys in ~/.ssh"

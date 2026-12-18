@@ -1,0 +1,22 @@
+#!/usr/bin/env zsh
+
+# Generated from agents/profiles.toml.
+# Each agent runs under a profile through agent-run:
+#   claude --profile personal
+#   agent-profile personal              switch every agent in this shell; with no argument, show it
+#   agent-profile -                     back to this machine's primary profile ({{ vars.agent_profile }})
+{{ exec(command="'" ~ mise_config_dir ~ "/agents/resolve.zsh' '" ~ vars.agent_profile ~ "' | jq -r '.harnesses | keys[] | \"\\(.)() { agent-run \\(.) \\\"$@\\\" }\"'") }}
+
+agent-profile() {
+  local registry=~/.config/agents/profiles.json
+  if [[ -z $1 ]]; then
+    print -r -- "${AGENT_PROFILE:-{{ vars.agent_profile }}}"; return
+  fi
+  if [[ $1 == - ]]; then
+    unset AGENT_PROFILE; return
+  fi
+  jq -e --arg p $1 '.profiles | index($p)' $registry >/dev/null || {
+    print -u2 "agent-profile: unknown profile $1 (have: $(jq -r '.profiles | join(", ")' $registry))"; return 1
+  }
+  export AGENT_PROFILE=$1
+}
