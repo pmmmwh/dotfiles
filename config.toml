@@ -80,6 +80,7 @@ yq = "latest"
 "~/.zshcustom" = { source = "zshcustom", mode = "symlink-each", exclude = ["plugins", "extras.zsh"] }
 "~/.zshcustom/extras.zsh" = { content = "#!/usr/bin/env zsh\n", create_if_missing = true }
 
+# Git config
 # Only .gitconfig - git does not follow symlinked config files since 2.32,
 # so .gitattributes and .gitignore are wired through GIT_CONFIG_* instead.
 "~/.gitconfig" = "git/.gitconfig"
@@ -89,9 +90,14 @@ yq = "latest"
 "~/.gitcredentials.work" = { source = "git/.gitcredentials.work.tera", mode = "template", permissions = "0600" }
 "~/.ssh/allowed_signers" = { source = "git/allowed-signers.tera", mode = "template" }
 
-"~/.local/bin/agent-run" = "agents/bin/agent-run"
+# Agent profiles
 "~/.config/agents/profiles.json" = { source = "agents/profiles.json.tera", mode = "template" }
+"~/.local/bin/agent-run" = "agents/bin/agent-run"
 "~/.zshcustom/interactive/agent-profiles.zsh" = { source = "agents/shell.zsh.tera", mode = "template" }
+
+[vars.agent_profile]
+# The profile each coding agent uses without --profile. config.personal.toml and config.work.toml set it per machine type.
+default = "personal"
 
 [vars.computer_name]
 prompt = "Name for this computer, applied by `mise run macos-settings` (empty keeps the current one)"
@@ -104,10 +110,6 @@ default = "ansi"
 [vars.nextdns_profile]
 prompt = "NextDNS profile ID for system-wide DNS over HTTPS, applied by `mise run macos-settings` (empty skips it)"
 default = ""
-
-[vars.agent_profile]
-# The profile each coding agent uses without --profile. config.personal.toml and config.work.toml set it per machine type.
-default = "personal"
 
 [vars.git_name]
 prompt = "Name on git commits"
@@ -145,7 +147,7 @@ run = 'if [ "$(uname)" = Darwin ] && ! "{{ mise_bin }}" which mas >/dev/null 2>&
 
 [bootstrap.hooks.final]
 # post-dotfiles would run before the tools step, which is what installs the jq, yq, node and agents these scripts need
-description = "Deploy the coding agent configuration"
+description = "Deploy the coding agent configurations"
 run = '"{{ mise_bin }}" run agents'
 
 [bootstrap.repos]
@@ -164,30 +166,30 @@ run = [
 ]
 env = { COMPUTER_NAME = "{{ vars.computer_name }}", NEXTDNS_PROFILE = "{{ vars.nextdns_profile }}" }
 
-[tasks."agents:skills"]
-description = "Install the coding agent skills listed in agents/skills.toml (--dry-run, --prune)"
-run = "{{ mise_config_dir }}/agents/skills.zsh"
-
-[tasks."agents:mcp"]
-description = "Write the MCP servers in agents/mcp.toml into each coding agent's config (--dry-run)"
-run = "{{ mise_config_dir }}/agents/mcp.zsh"
-
-[tasks."agents:instructions"]
-description = "Deploy the instructions and rules in agents/instructions to each coding agent (--dry-run)"
-run = "{{ mise_config_dir }}/agents/instructions.zsh"
-
-[tasks."agents:settings"]
-description = "Merge the tracked Claude and Pi settings into each profile and link the Pi extensions (--dry-run)"
-run = "{{ mise_config_dir }}/agents/settings.zsh"
-
 [tasks.agents]
 description = "Deploy the coding agent instructions, settings, MCP servers and skills"
 run = [
-  { task = "agents:instructions" },
-  { task = "agents:settings" },
-  { task = "agents:mcp" },
-  { task = "agents:skills" },
+    { task = "agents:instructions" },
+    { task = "agents:mcp" },
+    { task = "agents:settings" },
+    { task = "agents:skills" },
 ]
+
+[tasks."agents:instructions"]
+description = "Deploy the instructions and rules to each coding agent (--dry-run)"
+run = "{{ mise_config_dir }}/agents/instructions.zsh"
+
+[tasks."agents:mcp"]
+description = "Write the defined MCP servers into each coding agent's config (--dry-run)"
+run = "{{ mise_config_dir }}/agents/mcp.zsh"
+
+[tasks."agents:settings"]
+description = "Merge the tracked coding agent settings into each profile (--dry-run)"
+run = "{{ mise_config_dir }}/agents/settings.zsh"
+
+[tasks."agents:skills"]
+description = "Install the listed coding agent skills (--dry-run, --prune)"
+run = "{{ mise_config_dir }}/agents/skills.zsh"
 
 [tasks.signing-keys]
 description = "Create Secure Enclave keys for signing git commits and save their public keys in ~/.ssh"
