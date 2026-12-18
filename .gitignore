@@ -43,3 +43,6 @@ mise.local.toml
 config.local.toml
 config.*.local.toml
 miserc.local.toml
+
+# Coding agent manifests that name an employer or an account
+agents/*.local.toml
