@@ -175,6 +175,14 @@
         }
       }
     },
+    "tinymist": {
+      "initialization_options": {
+        "preview": { "background": { "enabled": true } }
+      },
+      "settings": {
+        "formatterMode": "typstyle"
+      }
+    },
     "vtsls": {
       "settings": {
         "javascript": {
