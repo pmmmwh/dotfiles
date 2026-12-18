@@ -158,6 +158,10 @@ run = [
 ]
 env = { COMPUTER_NAME = "{{ vars.computer_name }}", NEXTDNS_PROFILE = "{{ vars.nextdns_profile }}" }
 
+[tasks."agents:skills"]
+description = "Install the coding agent skills listed in agents/skills.toml (--dry-run, --prune)"
+run = "{{ mise_config_dir }}/agents/skills.zsh"
+
 [tasks."agents:mcp"]
 description = "Write the MCP servers in agents/mcp.toml into each coding agent's config (--dry-run)"
 run = "{{ mise_config_dir }}/agents/mcp.zsh"
