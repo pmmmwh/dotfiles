@@ -1,0 +1,1 @@
+{{ exec(command="'" ~ mise_config_dir ~ "/agents/resolve.zsh' '" ~ vars.agent_profile ~ "'") }}

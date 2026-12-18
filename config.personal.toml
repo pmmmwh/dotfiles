@@ -63,3 +63,6 @@ xcodegen = { version = "latest", os = "macos" }
 
 # Xcode
 "mas:497799835" = { os = "macos" }
+
+[vars]
+agent_profile = "personal"

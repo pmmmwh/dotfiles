@@ -88,6 +88,10 @@ yq = "latest"
 "~/.gitcredentials.work" = { source = "git/.gitcredentials.work.tera", mode = "template", permissions = "0600" }
 "~/.ssh/allowed_signers" = { source = "git/allowed-signers.tera", mode = "template" }
 
+"~/.local/bin/agent-run" = "agents/bin/agent-run"
+"~/.config/agents/profiles.json" = { source = "agents/profiles.json.tera", mode = "template" }
+"~/.zshcustom/interactive/agent-profiles.zsh" = { source = "agents/shell.zsh.tera", mode = "template" }
+
 [vars.computer_name]
 prompt = "Name for this computer, applied by `mise run macos-settings` (empty keeps the current one)"
 default = ""
@@ -99,6 +103,10 @@ default = "ansi"
 [vars.nextdns_profile]
 prompt = "NextDNS profile ID for system-wide DNS over HTTPS, applied by `mise run macos-settings` (empty skips it)"
 default = ""
+
+[vars.agent_profile]
+# The profile each coding agent uses without --profile. config.personal.toml and config.work.toml set it per machine type.
+default = "personal"
 
 [vars.git_name]
 prompt = "Name on git commits"
