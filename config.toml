@@ -143,6 +143,11 @@ run = 'if [ "$(uname)" = Darwin ]; then /bin/zsh -f "{{ mise_config_dir }}/@maco
 description = "Install mas before the packages that need it, if missing"
 run = 'if [ "$(uname)" = Darwin ] && ! "{{ mise_bin }}" which mas >/dev/null 2>&1; then "{{ mise_bin }}" install mas; fi'
 
+[bootstrap.hooks.final]
+# post-dotfiles would run before the tools step, which is what installs the jq, yq, node and agents these scripts need
+description = "Deploy the coding agent configuration"
+run = '"{{ mise_bin }}" run agents'
+
 [bootstrap.repos]
 "~/.zshcustom/plugins/evalcache" = { url = "https://github.com/mroth/evalcache.git" }
 "~/.zshcustom/plugins/fast-syntax-highlighting" = { url = "https://github.com/zdharma-continuum/fast-syntax-highlighting.git" }
@@ -174,6 +179,15 @@ run = "{{ mise_config_dir }}/agents/instructions.zsh"
 [tasks."agents:settings"]
 description = "Merge the tracked Claude and Pi settings into each profile and link the Pi extensions (--dry-run)"
 run = "{{ mise_config_dir }}/agents/settings.zsh"
+
+[tasks.agents]
+description = "Deploy the coding agent instructions, settings, MCP servers and skills"
+run = [
+  { task = "agents:instructions" },
+  { task = "agents:settings" },
+  { task = "agents:mcp" },
+  { task = "agents:skills" },
+]
 
 [tasks.signing-keys]
 description = "Create Secure Enclave keys for signing git commits and save their public keys in ~/.ssh"
